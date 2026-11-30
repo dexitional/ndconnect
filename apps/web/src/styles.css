@@ -969,6 +969,14 @@ tbody tr:hover {
   align-items: center;
   white-space: nowrap;
 }
+.table-title-text {
+  display: block;
+  min-width: 0;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .channel-icon {
   padding: 9px;
   border-radius: 7px;
@@ -1171,12 +1179,17 @@ tbody tr:hover {
 .list-card-footer {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   border-top: 1px solid var(--border);
   margin-top: 20px;
   padding-top: 12px;
 }
-.list-card-footer .button {
+.list-card-footer .button-ghost:not(.button-icon) {
   padding-left: 0;
+}
+.list-card-footer .button-outline.button-sm {
+  padding: 4px 16px;
+  min-height: 30px;
 }
 .library-banner {
   background: linear-gradient(110deg, #e8f2ec, #f0f5e9);

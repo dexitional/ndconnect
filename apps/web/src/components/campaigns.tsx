@@ -134,7 +134,9 @@ export function Campaigns({ admin = false }: { admin?: boolean }) {
                             <Mic size={18} />
                           )}
                         </span>
-                        <b>{c.name}</b>
+                        <b className="table-title-text" title={c.name}>
+                          {c.name}
+                        </b>
                       </button>
                     </td>
                     {admin && <td>{c.owner_name}</td>}

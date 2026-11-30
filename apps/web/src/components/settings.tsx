@@ -17,9 +17,10 @@ import {
   MessageSquare,
   Save,
   ArrowUpRight,
+  Trash2,
 } from "lucide-react";
 import { Button, Input, Field, Dialog, Badge, Select } from "@ndc/ui";
-import { api, patch, post, type Row } from "../lib/api";
+import { api, patch, post, remove, type Row } from "../lib/api";
 import { Empty, PageHeading, Loading, QueryError, Status } from "./workspace";
 import { ContactManager } from "./contacts";
 import { number } from "../lib/shared";
@@ -241,7 +242,22 @@ export function AdminLists() {
   });
   const [filter, setFilter] = useState("pending");
   const [selected, setSelected] = useState<Row | null>(null);
+  const [deleting, setDeleting] = useState<Row | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  async function deleteList() {
+    if (!deleting) return;
+    setBusy(deleting.id);
+    try {
+      await remove("/admin/lists/" + deleting.id);
+      setDeleting(null);
+      void q.refetch();
+      toast.success("Contact list permanently deleted.");
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  }
   async function moderate(id: string, status: string) {
     setBusy(id);
     try {
@@ -342,6 +358,16 @@ export function AdminLists() {
                             Reject
                           </Button>
                         )}
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={`Delete ${l.name} permanently`}
+                          title="Delete permanently"
+                          disabled={busy === l.id}
+                          onClick={() => setDeleting(l)}
+                        >
+                          <Trash2 size={16} />
+                        </Button>
                       </div>
                     </td>
                   </tr>
@@ -366,6 +392,25 @@ export function AdminLists() {
           close={() => setSelected(null)}
         />
       )}
+      <Dialog
+        open={!!deleting}
+        onOpenChange={() => setDeleting(null)}
+        title="Permanently delete this contact list?"
+        description={`“${deleting?.name}” by ${deleting?.owner_name} and all ${number(deleting?.contact_count ?? 0)} contacts will be removed for good. This cannot be undone. Existing campaign reports are retained.`}
+      >
+        <div className="dialog-actions">
+          <Button variant="outline" onClick={() => setDeleting(null)}>
+            Keep list
+          </Button>
+          <Button
+            variant="destructive"
+            busy={busy === deleting?.id}
+            onClick={() => void deleteList()}
+          >
+            <Trash2 size={15} /> Delete permanently
+          </Button>
+        </div>
+      </Dialog>
     </>
   );
 }

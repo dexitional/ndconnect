@@ -1301,6 +1301,23 @@ apiApp.patch("/admin/lists/:id", async (c) => {
   audit(c.get("user").id, "list." + b.status, c.req.param("id"));
   return c.json({ success: true });
 });
+// Admins may permanently delete any contact list (any owner, visibility or
+// status). Contacts cascade; campaign reports keep their recipient rows.
+apiApp.delete("/admin/lists/:id", (c) => {
+  const l = one(
+    "SELECT id,name,owner_id FROM lists WHERE id=?",
+    c.req.param("id"),
+  );
+  if (!l) fail(404, "Contact list not found.");
+  run("DELETE FROM lists WHERE id=?", l.id);
+  audit(
+    c.get("user").id,
+    "list.deleted_by_admin",
+    l.id,
+    `${l.name} (owner ${l.owner_id})`,
+  );
+  return c.json({ success: true });
+});
 apiApp.get("/admin/audit", (c) =>
   c.json({
     events: all(
